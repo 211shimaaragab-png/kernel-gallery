@@ -43,7 +43,7 @@ def apply_convolution(image, kernel, clip=True):
     padded_image = np.pad(
         image,
         ((pad, pad), (pad, pad), (0, 0)),
-        mode="reflect"
+        mode="edge"  # replicate padding
     )
 
     windows = np.lib.stride_tricks.sliding_window_view(
@@ -81,13 +81,13 @@ def opencv_effect(image, effect):
     kernel = cv2.flip(KERNELS[effect], -1)
 
     if effect == "Blur":
-        return cv2.blur(image, (7, 7))
+        return cv2.blur(image, (7, 7), borderType=cv2.BORDER_REPLICATE)
 
     if effect == "Emboss":
-        raw = cv2.filter2D(image.astype(np.float64), cv2.CV_64F, kernel)
+        raw = cv2.filter2D(image.astype(np.float64), cv2.CV_64F, kernel, borderType=cv2.BORDER_REPLICATE)
         return np.clip(raw + 128, 0, 255).astype(np.uint8)
 
-    result = cv2.filter2D(image, -1, kernel)
+    result = cv2.filter2D(image, -1, kernel, borderType=cv2.BORDER_REPLICATE)
 
     if effect == "Edge Detection":
         return np.max(result, axis=2)
