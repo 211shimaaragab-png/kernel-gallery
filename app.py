@@ -35,6 +35,9 @@ KERNELS = {
 
 # ---------- From scratch (same function as the notebook) ----------
 def apply_convolution(image, kernel, clip=True):
+    # true convolution: rotate the kernel by 180 degrees
+    kernel = np.flip(kernel)
+
     pad = kernel.shape[0] // 2
 
     padded_image = np.pad(
@@ -74,7 +77,8 @@ def numpy_effect(image, effect):
 
 
 def opencv_effect(image, effect):
-    kernel = KERNELS[effect]
+    # filter2D does not flip, so give it the flipped kernel
+    kernel = cv2.flip(KERNELS[effect], -1)
 
     if effect == "Blur":
         return cv2.blur(image, (7, 7))
